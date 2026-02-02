@@ -85,20 +85,37 @@ class CSVHandler(FileSystemEventHandler):
                         issues_created += 1
                         
                     except Exception as e:
-                        logging.error(f"Error creating issue from row {row_num}: {str(e)}")
+                        # Log only exception type to avoid exposing PHI in error messages
+                        logging.error(f"Error creating issue from row {row_num}: {type(e).__name__}")
                         continue
                     
             logging.info(f"Successfully imported {issues_created} issues from {filepath}")
-            
-            # Optional: Move processed file to archive
-            archive_dir = Path(self.watched_dir) / 'processed'
-            archive_dir.mkdir(exist_ok=True)
-            archive_path = archive_dir / f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{Path(filepath).name}"
-            os.rename(filepath, archive_path)
-            logging.info(f"Moved processed file to: {archive_path}")
+
+            # Securely delete processed file to avoid retaining PHI
+            self._secure_delete(filepath)
+            logging.info(f"Securely deleted processed file: {Path(filepath).name}")
             
         except Exception as e:
-            logging.error(f"Error importing {filepath}: {str(e)}")
+            # Log only exception type to avoid exposing PHI
+            logging.error(f"Error importing {Path(filepath).name}: {type(e).__name__}")
+
+    def _secure_delete(self, filepath):
+        """Securely delete a file by overwriting before removal."""
+        try:
+            file_size = os.path.getsize(filepath)
+            with open(filepath, 'wb') as f:
+                # Overwrite with random data
+                f.write(os.urandom(file_size))
+                f.flush()
+                os.fsync(f.fileno())
+            os.remove(filepath)
+        except Exception as e:
+            logging.error(f"Error during secure delete: {type(e).__name__}")
+            # Fallback to regular delete
+            try:
+                os.remove(filepath)
+            except Exception:
+                pass
 
 def main():
     """Main function to start the CSV monitor."""
