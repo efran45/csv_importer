@@ -1,0 +1,6 @@
+summary,description,issue_type,priority,assignee,labels
+Fix login bug,Users cannot log in after password reset,Bug,High,john.doe,backend,urgent
+Add dark mode,Implement dark mode theme across the application,Task,Medium,jane.smith,frontend,enhancement
+Update documentation,Update API documentation with new endpoints,Task,Low,,documentation
+Performance optimization,Optimize database queries for better performance,Task,High,john.doe,backend,performance
+Add user profile,Create user profile page with edit capabilities,Story,Medium,jane.smith,frontend,feature
